@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div class="mainContainer">
+      <div class="leftContainer">
+        <h2 class="timerTitle">Let's Concentrate</h2>
+        <p class="timerDesc">
+          This tool will help you keep track of your daily work time, remember
+          to keep a healty work-life balance!
+        </p>
+        <div class="timerContainer">
+          <div class="timerDisplay">
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="\d*"
+              value="30"
+              oninput="this.value = this.value.replace(/\D/g, '')"
+              maxlength="4"
+              class="minutesNum"
+            />
+            <div class="minutesText">minutes</div>
+          </div>
+          <div class="timerDisplayInputs">
+            <button class="timerDisplayAdd">+</button>
+            <button class="timerDisplaySub">-</button>
+          </div>
+        </div>
+        <div class="breakText">You'll have 0 breaks</div>
+        <div class="breakSkip">Skip Breaks</div>
+        <button class="beginBtn">► Begin concentration timer</button>
+        <button class="showOptionsLeft">↓ Show more options</button>
+        <div class="optionsContainerLeft hidden">
+          <div class="options">
+            <div class="optionsTop">
+              <div class="optionsLabel">Break Length:</div>
+              <input type="text" class="breakLengthInput" maxlength="4" />
+            </div>
+            <button class="breakLengthSetBtn">Set</button>
+          </div>
+          <div class="options">
+            <div class="optionsTop">
+              <div class="optionsLabel">Force Session Length:</div>
+              <input type="text" class="sessionLengthInput" maxlength="4" />
+            </div>
+            <button class="optionsSessionLengthSetBtn">Set</button>
+            <button class="optionsSessionLengthSetAutoBtn">
+              Set to default (25min)
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="altLeftContainer hidden">
+        <div class="countdownTitle">Time to concentrate!</div>
+        <div class="countdownProgressBarContainer">
+          <div class="countdownProgressBar">
+            <div class="countdownNum">00</div>
+          </div>
+          <div class="countdownProgressBarCover"></div>
+        </div>
+        <div class="altLeftBtns">
+          <button class="pauseBtn">||</button>
+          <button class="resumeBtn hidden">▶</button>
+          <button class="endBtn hidden">X</button>
+        </div>
+        <div class="countdownNote">Next up: 5 min break</div>
+      </div>
+      <div class="rightContainer">
+        <div class="dailyProgressTitle">Daily Progress</div>
+        <div class="barContainer">
+          <div class="ringBar">
+            <div class="percent">0%</div>
+          </div>
+          <div class="ringBarCover"></div>
+        </div>
+        <div class="dailyProgressToday">0 Minutes Completed</div>
+        <div class="dailyTimeGoal">Today's Goal: 60 Minutes</div>
+        <button class="showOptionsRight">↓ Show more options</button>
+        <div class="optionsContainerRight hidden">
+          <div class="options">
+            <div class="optionsTop">
+              <div class="optionsLabel">Time Goal:</div>
+              <input
+                type="text"
+                class="timeGoalInput"
+                maxlength="4"
+                placeholder="30"
+              />
+            </div>
+            <button class="optionsTimeGoalSetBtn">Set</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
