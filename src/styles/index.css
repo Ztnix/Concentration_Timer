@@ -1,0 +1,213 @@
+*,
+*::after,
+*::before {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+button:hover {
+  cursor: pointer;
+}
+
+body {
+  font-family: "Roboto", sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  background-color: #272729;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.mainContainer,
+#root {
+  display: flex;
+  gap: 1rem;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.setupContainer,
+.dailyGoalContainer,
+.workContainer,
+.breakContainer {
+  background-color: #333136;
+  color: white;
+  padding: 2rem 1.3rem;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  border: 0.5px rgb(117, 117, 117) solid;
+  width: clamp(350px, 450px, 500px);
+  min-height: 400px;
+}
+
+.timerDesc {
+  text-align: center;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  color: #aeaeb0;
+}
+
+.timerContainer {
+  background-color: #3e3e40;
+  display: flex;
+  width: 150px;
+  height: 100px;
+  border-radius: 5px;
+  border-bottom: 0.5px rgb(117, 117, 117) solid;
+}
+
+.timerDisplay {
+  display: flex;
+  flex-direction: column;
+  width: 70%;
+  justify-content: center;
+  align-items: center;
+}
+
+.timerDisplayInput {
+  font-size: 2.5rem;
+  line-height: 1;
+  width: 100%;
+  background-color: transparent;
+  border: none;
+  color: white;
+  text-align: center;
+}
+
+.timerDisplayInputs {
+  display: flex;
+  flex-direction: column;
+  width: 30%;
+}
+
+.timerDisplayAdd,
+.timerDisplaySub {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  height: 50%;
+  border-left: 2px solid #454547;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.timerDisplayAdd {
+  border-bottom: 2px solid #454547;
+}
+
+.beginBtn {
+  background-color: #5fc3fe;
+  border: none;
+  border-radius: 5px;
+  padding: 0.5rem 0.8rem;
+}
+
+.altLeftBtns {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.pauseBtn,
+.resumeBtn,
+.endBtn {
+  background: #5fc3fe;
+  border: none;
+  padding: 8px;
+  border-radius: 25%;
+}
+
+.endBtn {
+  background: white;
+}
+
+.barContainer,
+.workProgressBarContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ringBar,
+.workProgressBar {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background-image: conic-gradient(#4285f4 1.5deg, #fff 0deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* .workProgressBar {
+  background: conic-gradient(#4285f4 1.5deg, #fff 0deg) +
+    repeating-conic-gradient(white 0deg 15deg, #333136 15deg 30deg);
+} */
+
+.ringBarCover,
+.workProgressBarCover {
+  width: 210px;
+  height: 210px;
+  background-color: #333136;
+  border-radius: 50%;
+  position: absolute;
+}
+
+.percent,
+.workTimerDisplay {
+  font-size: 1.5rem;
+  z-index: 1;
+}
+
+.workTimerDisplay {
+  font-size: 3rem;
+}
+
+.showOptionsBtn {
+  background: none;
+  border: none;
+  color: white;
+}
+
+.inputLabel {
+  text-align: center;
+}
+
+.input input {
+  text-align: center;
+}
+
+.optionsContainer {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+}
+
+.options input {
+  max-width: 5ch;
+  text-align: center;
+}
+
+.optionsTop {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.optionsTimeGoalSetBtn,
+.breakLengthSetBtn,
+.optionsSessionLengthSetBtn,
+.optionsSessionLengthSetAutoBtn {
+  width: 100%;
+}
