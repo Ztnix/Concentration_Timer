@@ -3,14 +3,17 @@ export default function OptionsInput({
   value,
   name,
   handleInputSubmit,
+  handleInputBlur,
   classForInput,
 }) {
   return (
     <div className="input">
-      <div className="inputLabel">{label}</div>
+      {label && <div className="inputLabel">{label}</div>}
       <input
         type="text"
+        inputMode="numeric"
         onChange={handleInputSubmit}
+        onBlur={handleInputBlur}
         value={value}
         name={name}
         className={classForInput}
