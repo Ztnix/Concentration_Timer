@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import BreakContainer from "./BreakContainer";
 import DailyGoalContainer from "./DailyGoalContainer";
-import SetupContainer from "./SetupContainer";
+import SetupContainer, {
+  calculateEndTimePlan,
+  getBreakBreakdown,
+  getBreakDurationMinutes,
+} from "./SetupContainer";
 import WorkContainer from "./WorkContainer";
 
 const STORAGE_KEY = "concentration_timer_state_v1";
@@ -11,6 +15,19 @@ const getLocalDateKey = (date = new Date()) => {
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+};
+
+const getDefaultEndTime = (nowMs = Date.now()) => {
+  const target = new Date(nowMs + 60 * 60 * 1000);
+  const hh = String(target.getHours()).padStart(2, "0");
+  const mm = String(target.getMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
+};
+
+const sanitizeTimeInput = (raw, fallback) => {
+  return typeof raw === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw)
+    ? raw
+    : fallback;
 };
 
 const parsePositiveInt = (raw, fallback = 1) => {
@@ -47,6 +64,9 @@ const getFutureRemainingMs = ({
   totalMinutes,
   sessionLengthMinutes,
   breakLengthMinutes,
+  enableLongBreaks,
+  longBreakLengthMinutes,
+  shortBreaksBeforeLong,
   skipBreaks,
 }) => {
   let futureMinutes = 0;
@@ -62,8 +82,15 @@ const getFutureRemainingMs = ({
       );
     }
     if (!skipBreaks) {
-      futureMinutes +=
-        Math.max(0, sessionsToHave - currentSession) * breakLengthMinutes;
+      for (let b = currentSession; b <= totalBreaksToHave; b++) {
+        futureMinutes += getBreakDurationMinutes(
+          b,
+          breakLengthMinutes,
+          enableLongBreaks,
+          longBreakLengthMinutes,
+          shortBreaksBeforeLong,
+        );
+      }
     }
   } else if (activeMode === "break") {
     for (let s = currentSession; s <= sessionsToHave; s++) {
@@ -76,8 +103,15 @@ const getFutureRemainingMs = ({
       );
     }
     if (!skipBreaks) {
-      futureMinutes +=
-        Math.max(0, totalBreaksToHave - currentBreak) * breakLengthMinutes;
+      for (let b = currentBreak + 1; b <= totalBreaksToHave; b++) {
+        futureMinutes += getBreakDurationMinutes(
+          b,
+          breakLengthMinutes,
+          enableLongBreaks,
+          longBreakLengthMinutes,
+          shortBreaksBeforeLong,
+        );
+      }
     }
   }
 
@@ -98,13 +132,19 @@ const formatPausedDuration = (ms) => {
 const loadSavedState = () => {
   const today = getLocalDateKey();
   const loadedAt = Date.now();
+  const defaultEndTime = getDefaultEndTime(loadedAt);
   const defaults = {
     dateKey: today,
     loadedAt,
+    inputMode: "minutes",
+    endTimeInput: defaultEndTime,
     timeGoalInput: "30",
     dailyGoalInput: "60",
     sessionLengthInput: "25",
     breakLengthInput: "5",
+    enableLongBreaks: false,
+    longBreakLengthInput: "15",
+    shortBreaksBeforeLongInput: "3",
     skipBreaks: false,
     showFinishDetails: false,
     elapsedSecondsDailyGoal: 0,
@@ -124,6 +164,8 @@ const loadSavedState = () => {
     const saved = JSON.parse(raw);
     if (!saved || typeof saved !== "object") return defaults;
 
+    const inputMode = saved.inputMode === "endTime" ? "endTime" : "minutes";
+    const endTimeInput = sanitizeTimeInput(saved.endTimeInput, defaultEndTime);
     const timeGoalInput = sanitizeDigitInput(saved.timeGoalInput, "30");
     const dailyGoalInput = sanitizeDigitInput(saved.dailyGoalInput, "60");
     const sessionLengthInput = sanitizeDigitInput(
@@ -131,6 +173,15 @@ const loadSavedState = () => {
       "25",
     );
     const breakLengthInput = sanitizeDigitInput(saved.breakLengthInput, "5");
+    const enableLongBreaks = Boolean(saved.enableLongBreaks);
+    const longBreakLengthInput = sanitizeDigitInput(
+      saved.longBreakLengthInput,
+      "15",
+    );
+    const shortBreaksBeforeLongInput = sanitizeDigitInput(
+      saved.shortBreaksBeforeLongInput,
+      "3",
+    );
     const skipBreaks = Boolean(saved.skipBreaks);
     const showFinishDetails = Boolean(saved.showFinishDetails);
 
@@ -138,10 +189,15 @@ const loadSavedState = () => {
     if (saved.dateKey !== today) {
       return {
         ...defaults,
+        inputMode,
+        endTimeInput,
         timeGoalInput,
         dailyGoalInput,
         sessionLengthInput,
         breakLengthInput,
+        enableLongBreaks,
+        longBreakLengthInput,
+        shortBreaksBeforeLongInput,
         skipBreaks,
         showFinishDetails,
       };
@@ -157,6 +213,11 @@ const loadSavedState = () => {
     const totalMinutes = parsePositiveInt(timeGoalInput, 1);
     const sessionLengthMinutes = parsePositiveInt(sessionLengthInput, 1);
     const breakLengthMinutes = parsePositiveInt(breakLengthInput, 1);
+    const longBreakLengthMinutes = parsePositiveInt(longBreakLengthInput, 15);
+    const shortBreaksBeforeLong = Math.min(
+      99,
+      parsePositiveInt(shortBreaksBeforeLongInput, 3),
+    );
     const sessionsToHave = skipBreaks
       ? 1
       : Math.ceil(totalMinutes / sessionLengthMinutes);
@@ -171,10 +232,15 @@ const loadSavedState = () => {
     if (!hasActiveSession) {
       return {
         ...defaults,
+        inputMode,
+        endTimeInput,
         timeGoalInput,
         dailyGoalInput,
         sessionLengthInput,
         breakLengthInput,
+        enableLongBreaks,
+        longBreakLengthInput,
+        shortBreaksBeforeLongInput,
         skipBreaks,
         showFinishDetails,
         elapsedSecondsDailyGoal,
@@ -205,7 +271,13 @@ const loadSavedState = () => {
             sessionsToHave,
             skipBreaks,
           )
-        : breakLengthMinutes;
+        : getBreakDurationMinutes(
+            breakCounter,
+            breakLengthMinutes,
+            enableLongBreaks,
+            longBreakLengthMinutes,
+            shortBreaksBeforeLong,
+          );
 
     const restoredRemainingMs = Math.min(
       activeBlockMinutes * 60 * 1000,
@@ -221,15 +293,23 @@ const loadSavedState = () => {
       totalMinutes,
       sessionLengthMinutes,
       breakLengthMinutes,
+      enableLongBreaks,
+      longBreakLengthMinutes,
+      shortBreaksBeforeLong,
       skipBreaks,
     });
 
     return {
       ...defaults,
+      inputMode,
+      endTimeInput,
       timeGoalInput,
       dailyGoalInput,
       sessionLengthInput,
       breakLengthInput,
+      enableLongBreaks,
+      longBreakLengthInput,
+      shortBreaksBeforeLongInput,
       skipBreaks,
       showFinishDetails,
       elapsedSecondsDailyGoal,
@@ -251,6 +331,8 @@ function App() {
   const [initial] = useState(loadSavedState);
 
   const [activeDateKey, setActiveDateKey] = useState(initial.dateKey);
+  const [inputMode, setInputMode] = useState(initial.inputMode);
+  const [endTimeInput, setEndTimeInput] = useState(initial.endTimeInput);
   const [timeGoalInput, setTimeGoalInput] = useState(initial.timeGoalInput);
   const [dailyGoalInput, setDailyGoalInput] = useState(initial.dailyGoalInput);
   const [sessionLengthInput, setSessionLengthInput] = useState(
@@ -258,6 +340,15 @@ function App() {
   );
   const [breakLengthInput, setBreakLengthInput] = useState(
     initial.breakLengthInput,
+  );
+  const [enableLongBreaks, setEnableLongBreaks] = useState(
+    initial.enableLongBreaks,
+  );
+  const [longBreakLengthInput, setLongBreakLengthInput] = useState(
+    initial.longBreakLengthInput,
+  );
+  const [shortBreaksBeforeLongInput, setShortBreaksBeforeLongInput] = useState(
+    initial.shortBreaksBeforeLongInput,
   );
   const [skipBreaks, setSkipBreaks] = useState(initial.skipBreaks);
 
@@ -290,13 +381,28 @@ function App() {
   const dailyGoalMinutes = parsePositiveInt(dailyGoalInput, 1);
   const sessionLengthMinutes = parsePositiveInt(sessionLengthInput, 1);
   const breakLengthMinutes = parsePositiveInt(breakLengthInput, 1);
+  const longBreakLengthMinutes = parsePositiveInt(longBreakLengthInput, 15);
+  const shortBreaksBeforeLong = Math.min(
+    99,
+    parsePositiveInt(shortBreaksBeforeLongInput, 3),
+  );
 
   const sessionsToHave = skipBreaks
     ? 1
     : Math.ceil(totalMinutes / sessionLengthMinutes);
   const totalBreaksToHave = skipBreaks ? 0 : Math.max(0, sessionsToHave - 1);
-  const totalWallClockMinutes =
-    totalMinutes + totalBreaksToHave * breakLengthMinutes;
+  const {
+    shortBreaks: totalShortBreaks,
+    longBreaks: totalLongBreaks,
+    totalBreakMinutes,
+  } = getBreakBreakdown(
+    totalBreaksToHave,
+    breakLengthMinutes,
+    enableLongBreaks,
+    longBreakLengthMinutes,
+    shortBreaksBeforeLong,
+  );
+  const totalWallClockMinutes = totalMinutes + totalBreakMinutes;
 
   const persistNow = useCallback(() => {
     try {
@@ -316,10 +422,15 @@ function App() {
   useEffect(() => {
     latestSnapshotRef.current = {
       dateKey: activeDateKey,
+      inputMode,
+      endTimeInput,
       timeGoalInput,
       dailyGoalInput,
       sessionLengthInput,
       breakLengthInput,
+      enableLongBreaks,
+      longBreakLengthInput,
+      shortBreaksBeforeLongInput,
       skipBreaks,
       showFinishDetails,
       elapsedSecondsDailyGoal,
@@ -332,10 +443,15 @@ function App() {
   }, [
     persistNow,
     activeDateKey,
+    inputMode,
+    endTimeInput,
     timeGoalInput,
     dailyGoalInput,
     sessionLengthInput,
     breakLengthInput,
+    enableLongBreaks,
+    longBreakLengthInput,
+    shortBreaksBeforeLongInput,
     skipBreaks,
     showFinishDetails,
     elapsedSecondsDailyGoal,
@@ -428,6 +544,22 @@ function App() {
     setTimeGoalInput(String(next));
   };
 
+  const handleInputModeChange = (nextMode) => {
+    if (nextMode === "endTime" && !endTimeInput) {
+      setEndTimeInput(getDefaultEndTime());
+    }
+    setInputMode(nextMode);
+  };
+
+  const handleApplyPomodoroPreset = () => {
+    setSessionLengthInput("25");
+    setBreakLengthInput("5");
+    setEnableLongBreaks(true);
+    setLongBreakLengthInput("15");
+    setShortBreaksBeforeLongInput("3");
+    setSkipBreaks(false);
+  };
+
   const handleInputSubmit = (e) => {
     const { name, value } = e.target;
     if (!/^\d{0,4}$/.test(value)) return;
@@ -436,6 +568,10 @@ function App() {
       setBreakLengthInput(value);
     } else if (name === "sessionLengthInput") {
       setSessionLengthInput(value);
+    } else if (name === "longBreakLengthInput") {
+      setLongBreakLengthInput(value);
+    } else if (name === "shortBreaksBeforeLongInput") {
+      setShortBreaksBeforeLongInput(value);
     } else if (name === "dailyGoalMinutes") {
       setDailyGoalInput(value);
     } else if (name === "timeGoalInput") {
@@ -451,6 +587,12 @@ function App() {
       setBreakLengthInput(clamped);
     } else if (name === "sessionLengthInput") {
       setSessionLengthInput(clamped);
+    } else if (name === "longBreakLengthInput") {
+      setLongBreakLengthInput(clamped);
+    } else if (name === "shortBreaksBeforeLongInput") {
+      setShortBreaksBeforeLongInput(
+        String(Math.min(99, parsePositiveInt(value, 1))),
+      );
     } else if (name === "dailyGoalMinutes") {
       setDailyGoalInput(clamped);
     } else if (name === "timeGoalInput") {
@@ -460,26 +602,61 @@ function App() {
 
   const handleStartSession = () => {
     const now = Date.now();
+    let startTotalMinutes = totalMinutes;
+
+    if (inputMode === "endTime") {
+      const plan = calculateEndTimePlan(
+        endTimeInput,
+        sessionLengthMinutes,
+        breakLengthMinutes,
+        skipBreaks,
+        enableLongBreaks,
+        longBreakLengthMinutes,
+        shortBreaksBeforeLong,
+        now,
+      );
+      if (!plan || plan.totalFocusMinutes < 1) return;
+      startTotalMinutes = plan.totalFocusMinutes;
+    }
+
     const today = getLocalDateKey();
     if (activeDateKey !== today) {
       setActiveDateKey(today);
       setElapsedSecondsDailyGoal(0);
     }
 
+    const startSessionsToHave = skipBreaks
+      ? 1
+      : Math.ceil(startTotalMinutes / sessionLengthMinutes);
+    const startBreaksToHave = skipBreaks
+      ? 0
+      : Math.max(0, startSessionsToHave - 1);
+    const startBreakBreakdown = getBreakBreakdown(
+      startBreaksToHave,
+      breakLengthMinutes,
+      enableLongBreaks,
+      longBreakLengthMinutes,
+      shortBreaksBeforeLong,
+    );
+    const startWallClockMinutes =
+      startTotalMinutes + startBreakBreakdown.totalBreakMinutes;
+
     const firstWorkMs =
       getSessionDurationMinutes(
         1,
-        totalMinutes,
+        startTotalMinutes,
         sessionLengthMinutes,
-        sessionsToHave,
+        startSessionsToHave,
         skipBreaks,
       ) *
       60 *
       1000;
 
-    setTimeGoalInput(String(totalMinutes));
+    setTimeGoalInput(String(startTotalMinutes));
     setSessionLengthInput(String(sessionLengthMinutes));
     setBreakLengthInput(String(breakLengthMinutes));
+    setLongBreakLengthInput(String(longBreakLengthMinutes));
+    setShortBreaksBeforeLongInput(String(shortBreaksBeforeLong));
     setDailyGoalInput(String(dailyGoalMinutes));
     setSessionsCounter(1);
     setBreakCounter(1);
@@ -489,7 +666,7 @@ function App() {
     setStartPaused(false);
     setTotalPausedMs(0);
     setIsTimerPaused(false);
-    setEstimatedEndMs(now + totalWallClockMinutes * 60 * 1000);
+    setEstimatedEndMs(now + startWallClockMinutes * 60 * 1000);
     unlockAudio();
     setMode("work");
   };
@@ -541,6 +718,9 @@ function App() {
         totalMinutes,
         sessionLengthMinutes,
         breakLengthMinutes,
+        enableLongBreaks,
+        longBreakLengthMinutes,
+        shortBreaksBeforeLong,
         skipBreaks,
       });
       setEstimatedEndMs(now + remainingMs + futureMs);
@@ -555,6 +735,9 @@ function App() {
       totalMinutes,
       sessionLengthMinutes,
       breakLengthMinutes,
+      enableLongBreaks,
+      longBreakLengthMinutes,
+      shortBreaksBeforeLong,
       skipBreaks,
     ],
   );
@@ -577,7 +760,16 @@ function App() {
         setEstimatedEndMs(null);
       } else {
         const nextSession = sessionsCounter + 1;
-        const nextBreakMs = breakLengthMinutes * 60 * 1000;
+        const nextBreakMs =
+          getBreakDurationMinutes(
+            breakCounter,
+            breakLengthMinutes,
+            enableLongBreaks,
+            longBreakLengthMinutes,
+            shortBreaksBeforeLong,
+          ) *
+          60 *
+          1000;
         const futureMs = getFutureRemainingMs({
           activeMode: "break",
           currentSession: nextSession,
@@ -587,6 +779,9 @@ function App() {
           totalMinutes,
           sessionLengthMinutes,
           breakLengthMinutes,
+          enableLongBreaks,
+          longBreakLengthMinutes,
+          shortBreaksBeforeLong,
           skipBreaks,
         });
         playChime("break");
@@ -616,6 +811,9 @@ function App() {
         totalMinutes,
         sessionLengthMinutes,
         breakLengthMinutes,
+        enableLongBreaks,
+        longBreakLengthMinutes,
+        shortBreaksBeforeLong,
         skipBreaks,
       });
       playChime("work");
@@ -633,6 +831,9 @@ function App() {
     totalMinutes,
     sessionLengthMinutes,
     breakLengthMinutes,
+    enableLongBreaks,
+    longBreakLengthMinutes,
+    shortBreaksBeforeLong,
     skipBreaks,
     playChime,
   ]);
@@ -668,6 +869,9 @@ function App() {
       totalMinutes,
       sessionLengthMinutes,
       breakLengthMinutes,
+      enableLongBreaks,
+      longBreakLengthMinutes,
+      shortBreaksBeforeLong,
       skipBreaks,
     });
 
@@ -686,6 +890,14 @@ function App() {
     skipBreaks,
   );
 
+  const currentBreakMinutes = getBreakDurationMinutes(
+    breakCounter,
+    breakLengthMinutes,
+    enableLongBreaks,
+    longBreakLengthMinutes,
+    shortBreaksBeforeLong,
+  );
+
   const estimatedEndText = estimatedEndMs
     ? new Date(estimatedEndMs).toLocaleTimeString([], {
         hour: "numeric",
@@ -701,15 +913,30 @@ function App() {
         <SetupContainer
           timeGoalInput={timeGoalInput}
           onMinuteChange={handleTimerChange}
+          inputMode={inputMode}
+          onInputModeChange={handleInputModeChange}
+          endTimeInput={endTimeInput}
+          onEndTimeChange={setEndTimeInput}
           onStart={handleStartSession}
           totalBreaksToHave={totalBreaksToHave}
+          totalShortBreaks={totalShortBreaks}
+          totalLongBreaks={totalLongBreaks}
           totalWallClockMinutes={totalWallClockMinutes}
           skipBreaks={skipBreaks}
           onToggleSkipBreaks={() => setSkipBreaks((prev) => !prev)}
+          enableLongBreaks={enableLongBreaks}
+          onToggleLongBreaks={() => setEnableLongBreaks((prev) => !prev)}
+          onApplyPomodoroPreset={handleApplyPomodoroPreset}
           handleInputSubmit={handleInputSubmit}
           handleInputBlur={handleInputBlur}
           breakLengthInput={breakLengthInput}
           sessionLengthInput={sessionLengthInput}
+          longBreakLengthInput={longBreakLengthInput}
+          shortBreaksBeforeLongInput={shortBreaksBeforeLongInput}
+          sessionLengthMinutes={sessionLengthMinutes}
+          breakLengthMinutes={breakLengthMinutes}
+          longBreakLengthMinutes={longBreakLengthMinutes}
+          shortBreaksBeforeLong={shortBreaksBeforeLong}
         />
       ) : mode === "work" ? (
         <WorkContainer
@@ -726,7 +953,7 @@ function App() {
           sessionsCounter={sessionsCounter}
           sessionsToHave={sessionsToHave}
           totalBreaksToHave={totalBreaksToHave}
-          breakLengthMinutes={breakLengthMinutes}
+          breakLengthMinutes={currentBreakMinutes}
           estimatedEndText={estimatedEndText}
           pausedSummary={pausedSummary}
           isTimerPaused={isTimerPaused}
@@ -736,7 +963,7 @@ function App() {
         />
       ) : (
         <BreakContainer
-          breakLengthMinutes={breakLengthMinutes}
+          breakLengthMinutes={currentBreakMinutes}
           initialRemainingMs={initialRemainingMs}
           initialActive={!startPaused}
           onTimerComplete={handleTimerComplete}

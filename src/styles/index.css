@@ -421,3 +421,355 @@ body {
   padding-top: 0.15rem;
   border-top: 1px solid #38373c;
 }
+
+.modeToggle {
+  display: inline-flex;
+  background-color: #252428;
+  border: 1px solid #444348;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.modeToggleBtn {
+  background: transparent;
+  color: #a8a8b0;
+  border: none;
+  border-radius: 6px;
+  padding: 0.32rem 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.modeToggleBtn:hover {
+  color: white;
+}
+
+.modeToggleBtn.active {
+  background-color: #39393d;
+  color: #5fc3fe;
+}
+
+.endTimeContainer {
+  width: 215px;
+  justify-content: center;
+  align-items: center;
+}
+
+.endTimeDisplay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0 0.75rem;
+}
+
+.endTimeInput {
+  color-scheme: dark;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-family: inherit;
+  font-size: 1.8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  width: 100%;
+  cursor: pointer;
+}
+
+.focusSummaryRow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.1rem;
+}
+
+.focusSummaryText {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #e8e8ee;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipTrigger {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #6a6a74;
+  background-color: #39393d;
+  color: #5fc3fe;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.tooltipTrigger:hover,
+.tooltipTrigger:focus-visible {
+  border-color: #5fc3fe;
+  background-color: #45454c;
+  outline: none;
+}
+
+.tooltipContent {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 265px;
+  background-color: #1a1a1d;
+  color: #e4e4ea;
+  border: 1px solid #525258;
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease;
+  z-index: 20;
+}
+
+.tooltipTrigger:hover + .tooltipContent,
+.tooltipTrigger:focus-visible + .tooltipContent {
+  opacity: 1;
+  visibility: visible;
+}
+
+.shortSessionWarning {
+  margin-top: 0.35rem;
+  max-width: 310px;
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fcd34d;
+  border-radius: 7px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.beginBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+}
+
+.modeToggle {
+  display: inline-flex;
+  background-color: #252428;
+  border: 1px solid #444348;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.modeToggleBtn {
+  background: transparent;
+  color: #a8a8b0;
+  border: none;
+  border-radius: 6px;
+  padding: 0.32rem 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.modeToggleBtn:hover {
+  color: white;
+}
+
+.modeToggleBtn.active {
+  background-color: #39393d;
+  color: #5fc3fe;
+}
+
+.endTimeContainer {
+  width: 215px;
+  justify-content: center;
+  align-items: center;
+}
+
+.endTimeDisplay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0 0.75rem;
+}
+
+.endTimeInput {
+  color-scheme: dark;
+  background-color: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-family: inherit;
+  font-size: 1.8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  width: 100%;
+  cursor: pointer;
+}
+
+.focusSummaryRow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.1rem;
+}
+
+.focusSummaryText {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #e8e8ee;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipTrigger {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #6a6a74;
+  background-color: #39393d;
+  color: #5fc3fe;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.tooltipTrigger:hover,
+.tooltipTrigger:focus-visible {
+  border-color: #5fc3fe;
+  background-color: #45454c;
+  outline: none;
+}
+
+.tooltipContent {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 265px;
+  background-color: #1a1a1d;
+  color: #e4e4ea;
+  border: 1px solid #525258;
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease;
+  z-index: 20;
+}
+
+.tooltipTrigger:hover + .tooltipContent,
+.tooltipTrigger:focus-visible + .tooltipContent {
+  opacity: 1;
+  visibility: visible;
+}
+
+.shortSessionWarning {
+  margin-top: 0.35rem;
+  max-width: 310px;
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fcd34d;
+  border-radius: 7px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.setupQuickRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+.presetBtn {
+  background-color: #39393d;
+  color: #d4d4da;
+  border: 1px solid #525258;
+  border-radius: 6px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.presetBtn:hover {
+  background-color: #46464c;
+  border-color: #5fc3fe;
+  color: white;
+}
+
+.presetBtn.active {
+  border-color: #5fc3fe;
+  color: #5fc3fe;
+  background-color: rgba(95, 195, 254, 0.1);
+}
+
+.setupOptions {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.optionsRow {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.longBreakToggle {
+  font-size: 0.85rem;
+  color: #c8c8ce;
+}
+
+.longBreakHint {
+  font-size: 0.78rem;
+  color: #9e9ea6;
+  text-align: center;
+}
+
+.beginBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+}
